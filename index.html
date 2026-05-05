@@ -2,10 +2,56 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <title>Lista — Ultimate List App</title>
+
+<!-- ═══ PWA META TAGS ═══ -->
+<meta name="description" content="A beautiful on-device list and task manager. No login, no cloud, just your lists."/>
+<meta name="theme-color" content="#0A0A0C"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Lista"/>
+<meta name="application-name" content="Lista"/>
+<meta name="msapplication-TileColor" content="#0A0A0C"/>
+
+<!-- Open Graph for sharing -->
+<meta property="og:title" content="Lista — Ultimate List App"/>
+<meta property="og:description" content="A beautiful on-device list and task manager."/>
+<meta property="og:type" content="website"/>
+
+<!-- ═══ PWA MANIFEST (inline) ═══ -->
+<script>
+const manifestData = {
+  name: "Lista — Ultimate List App",
+  short_name: "Lista",
+  description: "A beautiful on-device list and task manager. No login required.",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#0A0A0C",
+  theme_color: "#A87EFF",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='120' fill='%230A0A0C'/%3E%3Crect x='60' y='60' width='392' height='392' rx='80' fill='%23111114'/%3E%3Ctext x='256' y='320' text-anchor='middle' font-size='240' font-family='serif'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+  ],
+  categories: ["productivity", "utilities"],
+  shortcuts: [
+    { name: "New List", short_name: "New", description: "Create a new list", url: "./?action=new" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestUrl = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest'; link.href = manifestUrl;
+document.head.appendChild(link);
+</script>
+
+<!-- Apple Touch Icons (inline SVG as data URIs) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230A0A0C'/%3E%3Ctext x='90' y='120' text-anchor='middle' font-size='90' font-family='serif'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E"/>
+
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -21,12 +67,12 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);display:flex;align-items:
 
 .phone{width:390px;height:700px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;border:1px solid var(--b1);box-shadow:0 40px 120px rgba(0,0,0,0.9),inset 0 1px 0 rgba(255,255,255,0.05)}
 
-@media(max-width:420px){
-  .phone{width:100vw;height:100vh;border-radius:0;border:none}
-  body{align-items:flex-start}
+@media(max-width:440px){
+  .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;border:none;box-shadow:none}
+  body{align-items:flex-start;background:var(--bg)}
 }
 
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity 0.35s cubic-bezier(0.4,0,0.2,1),transform 0.35s cubic-bezier(0.4,0,0.2,1);will-change:transform,opacity}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity 0.35s cubic-bezier(0.4,0,0.2,1),transform 0.35s cubic-bezier(0.4,0,0.2,1)}
 .screen.hidden{opacity:0;pointer-events:none;transform:translateY(20px)}
 
 /* NAV */
@@ -38,7 +84,6 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);display:flex;align-items:
 .nav-label{font-size:9px;letter-spacing:0.5px;font-family:'Syne',sans-serif;font-weight:600;text-transform:uppercase}
 .nav-dot{width:4px;height:4px;background:var(--acc3);border-radius:50%;position:absolute;top:2px;right:8px;display:none}
 .nav-btn.active .nav-dot{display:block}
-
 .fab{width:60px;height:60px;background:linear-gradient(135deg,var(--acc3),var(--acc2));border:none;border-radius:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 8px 32px rgba(168,126,255,0.35),0 0 0 1px rgba(168,126,255,0.2);position:relative;top:-8px}
 .fab:hover{transform:scale(1.05);box-shadow:0 12px 40px rgba(168,126,255,0.5)}
 .fab:active{transform:scale(0.95)}
@@ -190,18 +235,73 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);display:flex;align-items:
 .tl-task-tag{font-size:8px;padding:2px 6px;border-radius:20px;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:0.3px;text-transform:uppercase}
 .tl-empty{text-align:center;padding:48px 20px;color:var(--ink3);font-size:12px;line-height:1.9}
 .tl-empty .ei{font-size:36px;margin-bottom:12px}
+
+/* ═══ INSTALL BANNER ═══ */
+.install-banner{
+  position:absolute;top:0;left:0;right:0;z-index:500;
+  background:linear-gradient(135deg,var(--acc3),var(--acc2));
+  padding:14px 20px;display:flex;align-items:center;gap:12px;
+  transform:translateY(-100%);transition:transform 0.4s cubic-bezier(0.34,1.1,0.64,1);
+}
+.install-banner.show{transform:translateY(0)}
+.install-banner-icon{font-size:22px;flex-shrink:0}
+.install-banner-text{flex:1}
+.install-banner-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;letter-spacing:0.3px}
+.install-banner-sub{font-size:10px;color:rgba(255,255,255,0.75);margin-top:1px}
+.install-banner-btn{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);border-radius:10px;padding:7px 14px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:#fff;cursor:pointer;transition:background 0.15s;white-space:nowrap}
+.install-banner-btn:hover{background:rgba(255,255,255,0.3)}
+.install-banner-close{background:none;border:none;color:rgba(255,255,255,0.6);font-size:18px;cursor:pointer;padding:2px;line-height:1}
+.install-banner-close:hover{color:#fff}
+
+/* ═══ TOAST ═══ */
+.toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--s3);border:1px solid var(--b2);border-radius:20px;padding:10px 20px;font-size:12px;color:var(--ink2);white-space:nowrap;z-index:400;opacity:0;transition:all 0.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* iOS install hint */
+.ios-hint{position:absolute;bottom:100px;left:16px;right:16px;background:var(--s2);border:1px solid var(--b2);border-radius:20px;padding:16px 18px;z-index:500;display:none;box-shadow:0 16px 48px rgba(0,0,0,0.6);animation:fadeUp 0.3s ease}
+.ios-hint.show{display:block}
+.ios-hint-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.ios-hint-steps{font-size:12px;color:var(--ink2);line-height:1.9}
+.ios-hint-close{float:right;background:none;border:none;color:var(--ink3);cursor:pointer;font-size:16px;margin-top:-2px}
 </style>
 </head>
 <body>
-<div class="phone">
+<div class="phone" id="phone">
+
+  <!-- INSTALL BANNER -->
+  <div class="install-banner" id="installBanner">
+    <div class="install-banner-icon">📲</div>
+    <div class="install-banner-text">
+      <div class="install-banner-title">Install Lista</div>
+      <div class="install-banner-sub">Add to home screen for the best experience</div>
+    </div>
+    <button class="install-banner-btn" id="installBtn">Install</button>
+    <button class="install-banner-close" onclick="dismissInstall()">×</button>
+  </div>
+
+  <!-- iOS HINT -->
+  <div class="ios-hint" id="iosHint">
+    <div class="ios-hint-title">
+      📲 Install Lista
+      <button class="ios-hint-close" onclick="document.getElementById('iosHint').classList.remove('show')">×</button>
+    </div>
+    <div class="ios-hint-steps">
+      1. Tap the <strong>Share</strong> button <span style="font-size:14px">⬆️</span> in Safari<br>
+      2. Scroll down and tap <strong>"Add to Home Screen"</strong><br>
+      3. Tap <strong>"Add"</strong> — Lista will appear on your home screen!
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
 
   <!-- HOME -->
   <div class="screen" id="homeScreen">
-    <div class="home-scroll" id="homeScroll">
+    <div class="home-scroll">
       <div class="home-top">
         <div class="weather-chip" onclick="fetchWeather()">
           <div class="weather-icon" id="wIcon">☀️</div>
-          <span class="weather-text"><span id="wCity">Loading…</span> · <span class="weather-temp" id="wTemp">--°C</span></span>
+          <span class="weather-text"><span id="wCity">Locating…</span> · <span class="weather-temp" id="wTemp">--°C</span></span>
         </div>
         <div class="greeting" id="greeting">Good <em id="timeGreet">day</em>,<br>let's get things done!</div>
         <div class="tagline">What would you like to get off your list today?</div>
@@ -273,7 +373,7 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);display:flex;align-items:
       <defs><linearGradient id="compGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C9A8FF"/><stop offset="100%" stop-color="#3DD68C"/></linearGradient></defs>
       <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(168,126,255,0.15)" stroke-width="10"/>
       <circle cx="70" cy="70" r="60" fill="none" stroke="url(#compGrad)" stroke-width="10" stroke-dasharray="377" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 70 70)"/>
-      <text x="70" y="78" text-anchor="middle" font-family="Instrument Serif" font-size="26" fill="#F5F4F8">✓</text>
+      <text x="70" y="78" text-anchor="middle" font-family="serif" font-size="26" fill="#F5F4F8">✓</text>
     </svg>
     <div class="comp-title" id="compTitle">All Done!</div>
     <div class="comp-sub" id="compSub">You crushed it! 🎯</div>
@@ -307,6 +407,56 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);display:flex;align-items:
 </div>
 
 <script>
+// ═══ SERVICE WORKER REGISTRATION ═══
+if('serviceWorker' in navigator){
+  const swCode=`
+    const CACHE='lista-v1';
+    const ASSETS=['/'];
+    self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
+    self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
+    self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+  `;
+  const swBlob=new Blob([swCode],{type:'application/javascript'});
+  const swUrl=URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+
+// ═══ PWA INSTALL ═══
+let deferredPrompt=null;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
+const isInStandaloneMode=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  if(!isInStandaloneMode()&&!localStorage.getItem('installDismissed')){
+    setTimeout(()=>document.getElementById('installBanner').classList.add('show'),2000);
+  }
+});
+
+document.getElementById('installBtn').addEventListener('click',async()=>{
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const{outcome}=await deferredPrompt.userChoice;
+    if(outcome==='accepted')showToast('Lista installed! 🎉');
+    deferredPrompt=null;
+    document.getElementById('installBanner').classList.remove('show');
+  }
+});
+
+function dismissInstall(){
+  document.getElementById('installBanner').classList.remove('show');
+  localStorage.setItem('installDismissed','1');
+}
+
+// Show iOS hint
+if(isIOS&&!isInStandaloneMode()&&!localStorage.getItem('iosHintDismissed')){
+  setTimeout(()=>{
+    document.getElementById('iosHint').classList.add('show');
+    localStorage.setItem('iosHintDismissed','1');
+  },3000);
+}
+
+// ═══ DATA ═══
 const LIST_TYPES=[
   {id:'grocery',label:'Grocery',emoji:'🛒',grad:['#3DD68C','#2D9E68']},
   {id:'work',label:'Work',emoji:'💼',grad:['#60A5FA','#3B82F6']},
@@ -328,7 +478,7 @@ const COMP_MSGS=[
   ['All Done! 🎉','You absolutely crushed it! 🎯'],
   ['List Complete! ✅','Every task conquered. Proud of you! 💪'],
   ['Mission Accomplished! 🚀','Nothing can stop you now!'],
-  ['You Did It! 🌟','That\'s what champions do! 🏆'],
+  ['You Did It! 🌟',"That's what champions do! 🏆"],
 ];
 const DEFAULT_NAMES={grocery:'My Grocery Run',work:'Work Tasks',fitness:'Workout Plan',travel:'Travel Checklist',study:'Study Goals',home:'Home Tasks',finance:'Finance Tracker',personal:'Personal Goals',general:'My List'};
 
@@ -338,57 +488,57 @@ let activeListId=null,currentTag='none';
 function save(){localStorage.setItem('lista_v1',JSON.stringify(lists))}
 function getList(id){return lists.find(l=>l.id===id)}
 function typeOf(id){return LIST_TYPES.find(t=>t.id===id)||LIST_TYPES[8]}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmtDate(ts){
   const d=new Date(ts),n=new Date(),diff=Math.floor((n-d)/86400000);
   if(diff===0)return'Today';if(diff===1)return'Yesterday';
   return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
 }
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
 
-// GREETING
+// ═══ GREETING ═══
 function setGreeting(){
   const h=new Date().getHours();
   let g='morning';
   if(h>=12&&h<17)g='afternoon';
   else if(h>=17&&h<21)g='evening';
   else if(h>=21||h<5)g='night';
-  const phrases=['ready to conquer?','let\'s get things done!','make it count ✦','you\'ve got this!','a great day ahead!'];
+  const phrases=['ready to conquer?',"let's get things done!",'make it count ✦',"you've got this!",'a great day ahead!'];
   document.getElementById('greeting').innerHTML=`Good <em>${g}</em>,<br>${phrases[Math.floor(Math.random()*phrases.length)]}`;
 }
 
-// WEATHER
+// ═══ WEATHER ═══
 async function fetchWeather(){
+  document.getElementById('wCity').textContent='Locating…';
   try{
-    if(navigator.geolocation){
-      navigator.geolocation.getCurrentPosition(async pos=>{
-        const {latitude:lat,longitude:lon}=pos.coords;
-        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
-        const d=await r.json();
-        applyWeather(d,lat,lon);
-      },async()=>{
-        // fallback: New Delhi
-        const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=28.6139&longitude=77.2090&current_weather=true');
-        const d=await r.json();applyWeather(d,28.6139,77.2090);
-      });
-    }
-  }catch(e){document.getElementById('wTemp').textContent='--°C'}
-}
-async function applyWeather(d,lat,lon){
-  const t=Math.round(d.current_weather.temperature);
-  const code=d.current_weather.weathercode;
-  const icons={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',51:'🌦',61:'🌧',71:'🌨',80:'🌦',95:'⛈'};
-  const icon=icons[code]||icons[Math.floor(code/10)*10]||'🌡';
-  document.getElementById('wTemp').textContent=t+'°C';
-  document.getElementById('wIcon').textContent=icon;
-  // Reverse geocode for city
-  try{
-    const gr=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
-    const gd=await gr.json();
-    const city=gd.address.city||gd.address.town||gd.address.village||'';
-    document.getElementById('wCity').textContent=city||'Your City';
-  }catch(e){document.getElementById('wCity').textContent='Your City'}
+    const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:5000}));
+    const{latitude:lat,longitude:lon}=pos.coords;
+    const[wr,gr]=await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`),
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+    ]);
+    const wd=await wr.json(),gd=await gr.json();
+    const icons={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',51:'🌦',61:'🌧',71:'🌨',80:'🌦',95:'⛈'};
+    const code=wd.current_weather.weathercode;
+    document.getElementById('wIcon').textContent=icons[code]||icons[Math.floor(code/10)*10]||'🌡';
+    document.getElementById('wTemp').textContent=Math.round(wd.current_weather.temperature)+'°C';
+    document.getElementById('wCity').textContent=gd.address.city||gd.address.town||gd.address.village||'Your City';
+  }catch{
+    // Fallback: New Delhi
+    try{
+      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=28.6139&longitude=77.2090&current_weather=true');
+      const d=await r.json();
+      document.getElementById('wTemp').textContent=Math.round(d.current_weather.temperature)+'°C';
+      document.getElementById('wCity').textContent='New Delhi';
+      document.getElementById('wIcon').textContent='☀️';
+    }catch{document.getElementById('wCity').textContent='--';document.getElementById('wTemp').textContent='--°C'}
+  }
 }
 
-// HOME RENDER
+// ═══ HOME ═══
 function renderHome(){
   setGreeting();
   const c=document.getElementById('homeListCards');
@@ -406,19 +556,19 @@ function renderHome(){
       <div style="position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,${t.grad[0]}10,transparent);pointer-events:none"></div>
       <div class="lc-top">
         <div class="lc-icon" style="background:linear-gradient(135deg,${t.grad[0]}28,${t.grad[1]}18)">${t.emoji}</div>
-        <span class="lc-name">${l.name}</span>
+        <span class="lc-name">${escHtml(l.name)}</span>
         <span class="lc-date">${fmtDate(l.created)}</span>
       </div>
       <div class="lc-progress-bar"><div class="lc-progress-fill" style="width:${pct}%;background:linear-gradient(90deg,${t.grad[0]},${t.grad[1]})"></div></div>
       <div class="lc-meta">
         <span class="lc-count">${done}/${tot} tasks · ${pct}%</span>
-        ${tm?`<span class="lc-tag" style="background:${tm.bg};color:${tm.color}">${tm.label}</span>`:''}
+        ${tm?`<span class="lc-tag" style="background:${TAG_META[tag.tag].bg};color:${TAG_META[tag.tag].color}">${TAG_META[tag.tag].label}</span>`:''}
       </div>
     </div>`;
   }).join('');
 }
 
-// PICKER
+// ═══ PICKER ═══
 function buildPicker(){
   document.getElementById('typeGrid').innerHTML=LIST_TYPES.map(t=>`
     <div class="type-card" onclick="createList('${t.id}')">
@@ -443,13 +593,12 @@ function createList(typeId){
   save();openList(id);
 }
 
-// LIST DETAIL
+// ═══ LIST DETAIL ═══
 function openList(id){
   activeListId=id;
   const l=getList(id),t=typeOf(l.type);
   document.getElementById('listScreenTitle').textContent=l.name;
   document.getElementById('listScreenType').textContent=t.emoji+' '+t.label;
-  // Gradient def
   const defs=document.getElementById('ringDefs');
   if(!defs.querySelector('#rg'+id)){
     const g=document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
@@ -488,8 +637,6 @@ function renderTasks(){
   }).join('');
 }
 
-function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-
 function toggleTask(tid,el){
   const l=getList(activeListId);if(!l)return;
   const tk=l.tasks.find(t=>t.id===tid);if(!tk)return;
@@ -512,7 +659,6 @@ function doAddTask(){
   const l=getList(activeListId);if(!l)return;
   l.tasks.push({id:'t'+Date.now(),name,tag:currentTag,done:false});
   inp.value='';save();renderTasks();
-  document.getElementById('taskScroll').scrollTop=0;
 }
 
 function setTag(t){currentTag=t;updateTagBtn();document.getElementById('tagPopup').classList.remove('show');}
@@ -523,9 +669,9 @@ function updateTagBtn(){
 }
 function toggleTagPopup(){document.getElementById('tagPopup').classList.toggle('show')}
 
-// COMPLETION
+// ═══ COMPLETION ═══
 function showCompletion(l){
-  const [title,sub]=COMP_MSGS[Math.floor(Math.random()*COMP_MSGS.length)];
+  const[title,sub]=COMP_MSGS[Math.floor(Math.random()*COMP_MSGS.length)];
   document.getElementById('compTitle').textContent=title;
   document.getElementById('compSub').textContent=sub;
   document.getElementById('compOverlay').classList.add('show');
@@ -537,13 +683,13 @@ function spawnConfetti(){
   const cols=['#E8D5FF','#C9A8FF','#3DD68C','#60A5FA','#FFB347','#FF6B9D','#F5F4F8','#FFD700'];
   for(let i=0;i<60;i++){
     const p=document.createElement('div');p.className='confetti-p';
-    const size=6+Math.random()*8;
-    p.style.cssText=`left:${Math.random()*100}%;top:${-20-Math.random()*60}px;background:${cols[i%cols.length]};animation-delay:${Math.random()*0.9}s;animation-duration:${2+Math.random()*1.5}s;width:${size}px;height:${size}px;border-radius:${Math.random()>.5?'50%':'3px'}`;
+    const sz=6+Math.random()*8;
+    p.style.cssText=`left:${Math.random()*100}%;top:${-20-Math.random()*60}px;background:${cols[i%cols.length]};animation-delay:${Math.random()*0.9}s;animation-duration:${2+Math.random()*1.5}s;width:${sz}px;height:${sz}px;border-radius:${Math.random()>.5?'50%':'3px'}`;
     area.appendChild(p);
   }
 }
 
-// TIMELINE
+// ═══ TIMELINE ═══
 function buildDateStrip(){
   const strip=document.getElementById('dateStrip');strip.innerHTML='';
   const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -585,7 +731,7 @@ function renderTimeline(date){
   }).join('');
 }
 
-// NAV
+// ═══ NAV ═══
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
@@ -597,12 +743,15 @@ function goHome(){renderHome();showScreen('homeScreen')}
 function goBack(){renderHome();showScreen('homeScreen')}
 function goTimeline(){buildDateStrip();showScreen('timelineScreen')}
 
-// INIT
+// ═══ INIT ═══
 buildPicker();setGreeting();renderHome();fetchWeather();
 document.addEventListener('click',e=>{
   if(!e.target.closest('.tag-popup')&&!e.target.closest('.tag-select'))
     document.getElementById('tagPopup').classList.remove('show');
 });
+
+// Handle ?action=new shortcut from PWA
+if(new URLSearchParams(location.search).get('action')==='new'){openPicker();}
 </script>
 </body>
 </html>
